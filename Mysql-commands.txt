@@ -1,0 +1,257 @@
+CREATE TABLE patient (
+    pid INT,
+    fname VARCHAR(50),
+    lname VARCHAR(50),
+    age INT,
+    bg VARCHAR(10)
+);
+INSERT INTO patient (pid, fname, lname, age, bg) VALUES
+(1, 'madhava', 'reddy', 45, 'o+ve'),
+(2, 'abhinav', 'bandra', 45, 'o-ve'),
+(4, 'hari', 'kiran', 60, 'b-ve'),
+(3, 'madhava', 'kiran', 52, 'o+ve'),
+(5, 'veena', 'kumari', 42, NULL),
+(6, 'k_iran', 'kumar', 39, 'b-ve'),
+(2, 'abhinav', 'bandra', 45, 'o-ve'),
+(7, 'mahes%h', 'nambootri', 36, 'b+ve'),
+(8, 'rahul', 'kumar', 46, 'b-ve'),
+(9, 'bharat', 'kumar', 56, 'b-ve');
+select p1.* from patient p1 where 1=(select count(distinct(p2.pid)) from patient p2 where p2.age>p1.age)
+
+Output:
++------+--------+-------+------+------+
+| pid  | fname  | lname | age  | bg   |
++------+--------+-------+------+------+
+|    9 | bharat | kumar |   56 | b-ve |
++------+--------+-------+------+------+
+
+
+
+joins:
+
+famous_people
+fp_id	f_name	l_name	       state_id
+1	apj	abdul kalam	 2
+2	nr	narayana murthy	 1
+3	ratan	tata	         5
+
+state
+| s_id | s_name         |
+| ---- | -------------- |
+| 1    | Karnataka      |
+| 2    | Tamilnadu      |
+| 3    | Uttar Pradesh  |
+| 4    | Madhya Pradesh |
+| 5    | Maharashtra    |
+
+
+
+lab1:
+
+1.SELECT fp.f_name, fp.l_name, s.s_name
+FROM famous_people fp
+INNER JOIN state s
+ON fp.state_id = s.s_id;
+
+| f_name | l_name          | s_name      |
+| ------ | --------------- | ----------- |
+| apj    | abdul kalam     | Tamilnadu   |
+| nr     | narayana murthy | Karnataka   |
+| ratan  | tata            | Maharashtra |
+
+2.SELECT fp.f_name, fp.l_name, s.s_name
+FROM famous_people fp
+INNER JOIN state s
+ON fp.state_id != s.s_id;
+
+
+| f_name | l_name          | s_name         |
+| ------ | --------------- | -------------- |
+| apj    | abdul kalam     | Karnataka      |
+| apj    | abdul kalam     | Uttar Pradesh  |
+| apj    | abdul kalam     | Madhya Pradesh |
+| apj    | abdul kalam     | Maharashtra    |
+| nr     | narayana murthy | Tamilnadu      |
+| nr     | narayana murthy | Uttar Pradesh  |
+| nr     | narayana murthy | Madhya Pradesh |
+| nr     | narayana murthy | Maharashtra    |
+| ratan  | tata            | Karnataka      |
+| ratan  | tata            | Tamilnadu      |
+| ratan  | tata            | Uttar Pradesh  |
+| ratan  | tata            | Madhya Pradesh |
+
+
+3.SELECT CONCAT(fp.f_name,' ',fp.l_name,' is not from ',s.s_name) AS result
+FROM famous_people fp
+INNER JOIN state s
+ON fp.state_id != s.s_id;
+
+apj abdul kalam is not from Karnataka
+apj abdul kalam is not from Uttar Pradesh
+
+
+lab2:
+
+1.SELECT fp.f_name, fp.l_name, s.s_name
+FROM famous_people fp
+LEFT JOIN state s
+ON fp.state_id = s.s_id;
+
+| f_name | l_name          | s_name      |
+| ------ | --------------- | ----------- |
+| apj    | abdul kalam     | Tamilnadu   |
+| nr     | narayana murthy | Karnataka   |
+| ratan  | tata            | Maharashtra |
+
+
+2.SELECT fp.f_name, fp.l_name, s.s_name
+FROM famous_people fp
+RIGHT JOIN state s
+ON fp.state_id = s.s_id;
+
+| f_name | l_name          | s_name         |
+| ------ | --------------- | -------------- |
+| nr     | narayana murthy | Karnataka      |
+| apj    | abdul kalam     | Tamilnadu      |
+| NULL   | NULL            | Uttar Pradesh  |
+| NULL   | NULL            | Madhya Pradesh |
+| ratan  | tata            | Maharashtra    |
+
+
+3.SELECT fp.f_name, fp.l_name, s.s_name
+FROM famous_people fp
+RIGHT JOIN state s
+ON fp.state_id > s.s_id;
+
+| f_name | l_name          | s_name         |
+| ------ | --------------- | -------------- |
+| nr     | narayana murthy | Karnataka      |
+| apj    | abdul kalam     | Karnataka      |
+| NULL   | NULL            | Tamilnadu      |
+| nr     | narayana murthy | Tamilnadu      |
+| apj    | abdul kalam     | Tamilnadu      |
+| NULL   | NULL            | Uttar Pradesh  |
+| nr     | narayana murthy | Uttar Pradesh  |
+| apj    | abdul kalam     | Uttar Pradesh  |
+| NULL   | NULL            | Madhya Pradesh |
+| nr     | narayana murthy | Madhya Pradesh |
+| apj    | abdul kalam     | Madhya Pradesh |
+| ratan  | tata            | Karnataka      |
+| ratan  | tata            | Tamilnadu      |
+| ratan  | tata            | Uttar Pradesh  |
+| ratan  | tata            | Madhya Pradesh |
+| NULL   | NULL            | Maharashtra    |
+
+
+lab3:
+
+ employee_manager
+eid	name	mgr_id	exp
+1	ravi	2	9
+2	suresh	4	6
+3	kiran	NULL	16
+4	mahesh	3	26
+5	hari	1	3
+
+1.SELECT e.name
+FROM employee_manager e
+JOIN employee_manager m
+ON e.mgr_id = m.eid
+WHERE e.exp > m.exp;
+
+| name   |
+| ------ |
+| mahesh |
+
+
+2.SELECT e.name AS employee,
+       m.name AS manager
+FROM employee_manager e
+LEFT JOIN employee_manager m
+ON e.mgr_id = m.eid;
+
+| employee | manager |
+| -------- | ------- |
+| ravi     | suresh  |
+| suresh   | mahesh  |
+| kiran    | NULL    |
+| mahesh   | kiran   |
+| hari     | ravi    |
+
+3.SELECT * FROM patient;
+
+SELECT fname, age FROM patient WHERE age > 50;
+
+4.SELECT p.fname, d.dname
+FROM patient p
+INNER JOIN doctor d
+ON p.did = d.did;
+
+5.SELECT p.fname, d.dname
+FROM patient p
+LEFT JOIN doctor d
+ON p.did = d.did;
+
+6.DELETE FROM patient WHERE pid = 2;
+
+7.ALTER TABLE patient
+DROP FOREIGN KEY patient_ibfk_1;  
+
+8.ALTER TABLE patient
+DROP PRIMARY KEY;
+
+9.ALTER TABLE patient
+ADD address VARCHAR(100);
+
+10.ALTER TABLE patient
+MODIFY age INT NOT NULL;
+
+11.ALTER TABLE patient
+DROP COLUMN address;
+
+12.UPDATE patient
+SET age = 50
+WHERE pid = 1;
+
+13.TRUNCATE TABLE patient;
+
+14.DROP TABLE patient;
+
+15.SELECT COUNT(*) FROM patient;
+
+16.SELECT MAX(age) FROM patient;
+
+17.SELECT MIN(age) FROM patient;
+
+18.SELECT AVG(age) FROM patient;
+
+19.SELECT SUM(age) FROM patient;
+
+20.SELECT bg, COUNT(*)
+FROM patient
+GROUP BY bg;
+
+21.SELECT bg, COUNT(*)
+FROM patient
+GROUP BY bg
+HAVING COUNT(*) > 2;
+
+22.SELECT * FROM patient
+ORDER BY age DESC;
+
+23.SELECT * FROM patient
+WHERE age BETWEEN 40 AND 60;
+
+24.SELECT * FROM patient
+WHERE bg IN ('o+ve', 'b-ve');
+
+25.SELECT * FROM patient
+WHERE age = (SELECT MAX(age) FROM patient);
+
+26.CREATE VIEW patient_view AS
+SELECT fname, age FROM patient;
+
+27.CREATE INDEX idx_age
+ON patient(age);
+
+28.RENAME TABLE patient TO patient_details;
